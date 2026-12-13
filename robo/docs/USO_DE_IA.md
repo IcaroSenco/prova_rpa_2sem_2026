@@ -6,3 +6,6 @@
 | 09/12|Claude     |Planejamento e Cronograma|Planejamento e cronograma e o que faltava|
 | 11/12|Claude     |config. e main.py       |entendi por que bool('false') dá True e usei .lower() == 'true'; aprendi a ler o .env com os.getenv e valor padrão.|
 | 11/12|Claude     |código                  |recebi do Claude o cabeçalho e os moldes do settings.py, o esqueleto da mostrar_config com as respostas das lacunas e o bloco if __name__ com sys.argv; eu preenchi, executei e testei|
+| 13/12|Claude     |menu while True         |recebi um exemplo genérico e a estrutura com lacunas; eu adaptei para a prova e corrigi o recuo|
+| 13/12|Claude     |PDD seção 4             |procurei no README as entradas, saídas e credenciais de cada etapa respondendo às perguntas do Claude; o Claude organizou minhas respostas na tabela|
+| 13/12|Claude     |PDD seção 5             |respondi às perguntas sobre riscos; o Claude corrigiu e completou minhas respostas e eu reescrevi|
