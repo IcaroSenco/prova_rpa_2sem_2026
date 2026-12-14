@@ -1,7 +1,7 @@
 # Robô de Contas a Pagar - ContaFacil BPO
 
 ## O que o robô faz
-O robô automatiza o Contas a Pagar da ContaFacil BPO. Ele carrega a configuração do .env e mostra num menu. As outras etapas (lote, portal, faturas) são o objetivo final.
+O robô automatiza o Contas a Pagar da ContaFacil BPO. Ele carrega a configuração do .env, mostra um menu e processa os lotes de pagamento, gerando o saida/lote_resultado.csv. As outras etapas (portal, faturas) são o objetivo final.
 
 ## Arquitetura
 ```
@@ -13,8 +13,14 @@ python main.py
 
 python main.py config
   └─ mostrar_config() → carregar_config() → .env
-```
+
 O main.py cuida do menu e o config/settings.py lê o .env
+
+python main.py lote
+  └─ executar_lote()   (modules/lote.py)
+       └─ lê dados/lotes/*.csv e dados/fornecedores.xlsx
+            └─ grava saida/lote_resultado.csv
+```
 
 
 ## Como instalar
@@ -29,6 +35,8 @@ abrir o .env e preencher os valores reais, principalmente PORTAL_SENHA e ERP_TOK
 ## Como executar
 python main.py: abre o menu interativo
 python main.py config: mostra as configurações com o tipo de cada uma, escondendo senha e token
+python main.py lote: processa os 3 lotes e gera saida/lote_resultado.csv
+python -m pytest tests -v: roda os testes das regras do lote
 
 ## Decisões e limitações
 Decisão 1: 
@@ -39,6 +47,8 @@ Escolhi converter com .lower() == "true". Descartei bool(), porque bool("false")
 
 Decisão 3: Que a nova variável SMTP_SENHA seria mascarada automaticamente, sem mudar o código. Escrevendo o nome de cada variável no if, teria que lembrar de acrescentar a nova, e se esquecesse, a senha apareceria na tela.
 
-Limitação 1: As etapas lote, portal, faturas, catálogo, ERP desktop, e-mail não foram implementadas por falta de tempo. Para completar, eu criaria um módulo para cada etapa em modules/ e ligaria no menu.
+Decisão 4: Os logs do lote registram só o lote, o id do pagamento e o status, sem e-mail, senha ou token, para não expor dados além do necessário (LGPD). O comando config mascara senha e token com ****.
+
+Limitação 1: As etapas portal, faturas, catálogo, ERP desktop, e-mail não foram implementadas por falta de tempo. Para completar, eu criaria um módulo para cada etapa em modules/ e ligaria no menu.
 
 Limitação 2: Se o .env tiver MAX_RETRIES=abc, o int() gera um erro e o robô para. Para corrigir, eu usaria try/except e, em caso de erro, o valor padrão.
