@@ -36,3 +36,8 @@ def validar_cnpj(texto: str) -> bool:
     dv1 = calcular_digito(numeros[:12], pesos1)
     dv2 = calcular_digito(numeros[:13], pesos2)
     return numeros[12] == str(dv1) and numeros[13] == str(dv2)
+
+
+def formatar_cnpj(texto: str) -> str:
+    n = "".join(c for c in texto if c.isdigit())
+    return f"{n[0:2]}.{n[2:5]}.{n[5:8]}/{n[8:12]}-{n[12:14]}"
