@@ -49,3 +49,16 @@ def formatar_cnpj(texto: str) -> str:
 def carregar_categorias(caminho: str) -> dict:
     df = pd.read_excel(caminho)
     return dict(zip(df["documento"].astype(str), df["categoria"]))
+
+
+def decidir_status(valor: float | None, cnpj_valido: bool, categoria: str | None,
+                   limite_alcada: float, limite_marketing: float) -> str:
+    if valor is None or valor <= 0:
+        return "ERRO_CRITICO"
+    if not cnpj_valido:
+        return "REJEITADO_CADASTRO"
+    if valor > limite_alcada:
+        return "AUDITORIA"
+    if categoria == "Marketing" and valor > limite_marketing:
+        return "AUDITORIA"
+    return "APROVADO"
