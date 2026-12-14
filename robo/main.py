@@ -1,5 +1,6 @@
 import sys
 from config.settings import carregar_config
+from modules.lote import executar_lote
 
 
 COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
@@ -18,10 +19,13 @@ def mostrar_config() -> None:
 def menu() -> None:
     while True:
         print("1 - Mostrar configuração")
+        print("2 - Processar lotes")
         print("0 - Sair")
         opcao = input("Escolha: ")
         if opcao == "1":
             mostrar_config()
+        elif opcao == "2":
+            executar_lote(carregar_config())
         elif opcao == "0":
             break
         else:
@@ -33,6 +37,9 @@ if __name__ == "__main__":
         menu()
     elif sys.argv[1] == "config":
         mostrar_config()
+        sys.exit(0)
+    elif sys.argv[1] == "lote":
+        executar_lote(carregar_config())
         sys.exit(0)
     elif sys.argv[1] in COMANDOS:
         print("Etapa ainda não implementada:", sys.argv[1])

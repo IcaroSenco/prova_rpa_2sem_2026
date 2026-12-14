@@ -1,5 +1,6 @@
 import pandas as pd
 import csv
+from pathlib import Path
 
 
 def normalizar_valor(texto: str) -> float | None:
@@ -95,3 +96,24 @@ def processar_arquivo(caminho: str, nome_lote: str, categorias: dict,
                           "vencimento": normalizar_data(linha["vencimento"]),
                           "status": status})
     return resultado
+
+
+def gravar_resultado(linhas: list[dict], caminho: str) -> None:
+    colunas = ["lote", "id_pagamento", "cnpj", "valor", "vencimento", "status"]
+    with open(caminho, "w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=colunas)
+        escritor.writeheader()
+        escritor.writerows(linhas)
+
+
+def executar_lote(config: dict) -> None:
+    categorias = carregar_categorias("../dados/fornecedores.xlsx")
+    todos = []
+    for arquivo in sorted(Path("../dados/lotes").glob("*.csv")):
+        todos += processar_arquivo(str(arquivo), arquivo.stem, categorias,
+                                   config["LIMITE_ALCADA"], config["LIMITE_MARKETING"])
+        Path("saida").mkdir(exist_ok=True)
+    gravar_resultado(todos, "saida/lote_resultado.csv")
+    print("Lote processado:", len(todos), "registros")
+    
+    
