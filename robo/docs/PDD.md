@@ -1,5 +1,22 @@
 # PDD - Contas a Pagar ContaFacil BPO
 
+## 2. AS-IS e TO-BE
+
+### AS-IS (hoje, feito por pessoas)
+1. digitar os pagamentos num ERP antigo;
+2. aprovar faturas num portal web;
+3. copiar dados de PDFs para planilhas;
+4. avisar o gestor por e-mail.
+
+### TO-BE (com o robô)
+1. Lote: lê os CSVs, valida e classifica cada pagamento (APROVADO, AUDITORIA...)
+2. ERP desktop: digita no ERP antigo os pagamentos APROVADOS do lote, usando teclado e mouse (PyAutoGUI)
+3. Catálogo: raspa os preços do site do catálogo de fornecedores
+4. Faturas: lê os PDFs, extrai número, valor, datas etc. e gera o relatório Excel
+5. ERP: lança as faturas na API do ERP
+6. Portal: extrai as faturas pendentes do portal e aprova as que estão dentro da alçada
+7. E-mail: envia o resumo da execução para o gestor, com o relatório em anexo
+
 ## 3. Regras de negócio e exceções
 
 **O robô decide sozinho:**
