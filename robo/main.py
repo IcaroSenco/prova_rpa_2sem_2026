@@ -2,6 +2,10 @@ import sys
 from config.settings import carregar_config
 
 
+COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
+            "erp", "portal", "email", "tudo"]
+
+
 def mostrar_config() -> None:
     config = carregar_config()
     for chave, valor in config.items():
@@ -9,6 +13,7 @@ def mostrar_config() -> None:
         if "SENHA" in chave or "TOKEN" in chave:
             valor = "****"
         print(chave, valor, tipo)
+
 
 def menu() -> None:
     while True:
@@ -22,8 +27,16 @@ def menu() -> None:
         else:
             print("Opção inválida")
 
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "config":
-        mostrar_config()
-    else:
+    if len(sys.argv) == 1:
         menu()
+    elif sys.argv[1] == "config":
+        mostrar_config()
+        sys.exit(0)
+    elif sys.argv[1] in COMANDOS:
+        print("Etapa ainda não implementada:", sys.argv[1])
+        sys.exit(1)
+    else:
+        print("Comando desconhecido:", sys.argv[1])
+        sys.exit(1)
