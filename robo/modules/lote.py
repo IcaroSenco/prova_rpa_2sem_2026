@@ -1,3 +1,6 @@
+import pandas as pd
+
+
 def normalizar_valor(texto: str) -> float | None:
     texto = texto.replace("R$", "").strip()
     if "," in texto:
@@ -41,3 +44,8 @@ def validar_cnpj(texto: str) -> bool:
 def formatar_cnpj(texto: str) -> str:
     n = "".join(c for c in texto if c.isdigit())
     return f"{n[0:2]}.{n[2:5]}.{n[5:8]}/{n[8:12]}-{n[12:14]}"
+
+
+def carregar_categorias(caminho: str) -> dict:
+    df = pd.read_excel(caminho)
+    return dict(zip(df["documento"].astype(str), df["categoria"]))
