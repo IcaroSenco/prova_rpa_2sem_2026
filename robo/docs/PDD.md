@@ -1,5 +1,19 @@
 # PDD - Contas a Pagar ContaFacil BPO
 
+## 1. Matriz de viabilidade
+
+| Etapa | Regras claras | Dados estruturados | Sistema estável | Automatizar? | Justificativa |
+|---|---|---|---|---|---|
+| Lote | sim | sim (CSV) | sim | sim | regras fixas de valor, CNPJ e alçada; arquivos em colunas |
+| ERP desktop | sim | sim | parcial | sim, com cuidados | depende da janela na tela; usar FAILSAFE, ativar a janela e tirar prints de evidência |
+| Portal | sim | sim | parcial | sim, com cuidados | tabela carrega via JavaScript e tem paginação; usar esperas explícitas (WebDriverWait) |
+| Catálogo | sim | sim (HTML) | sim | sim | páginas padronizadas; respeitar o robots.txt |
+| Faturas | sim | parcial (PDF, 3 leiautes) | sim | sim, com pendências | PDF ilegível, campo ausente ou fornecedor não cadastrado vão para um humano |
+| API do ERP | sim | sim (JSON) | parcial | sim, com retry | devolve 503 às vezes; repetir com backoff e tratar 409 como já lançado |
+| E-mail | sim | sim | sim | sim | resumo padronizado e envio por SMTP |
+
+**Conclusão:** todas as etapas podem ser automatizadas, porque as regras são claras e repetitivas. As etapas com sistema instável ou dados semiestruturados (ERP desktop, portal, faturas e API) precisam de cuidados extras, e os casos fora da regra vão para um humano.
+
 ## 2. AS-IS e TO-BE
 
 ### AS-IS (hoje, feito por pessoas)
@@ -50,3 +64,5 @@
 **Duplicidade:** Cada fatura tem um número único (NF-2026-0000). O robô guarda esse número no estado.json depois de lançar e, antes de lançar de novo, confere se já está lá. Além disso, a API do ERP responde 409 quando a fatura já foi lançada.
 
 **Interrupção:** Ele anota no estado.json, a cada item concluído (não só no fim), quais itens já terminou. Na próxima execução, pula esses e continua do ponto em que parou.
+
+**Estado diverge do sistema:** Quando o estado diverge do sistema, o robô não lança de novo automaticamente, para não arriscar pagamento duplicado, e registra o caso no log; um humano verifica os dados antes de qualquer novo lançamento.
