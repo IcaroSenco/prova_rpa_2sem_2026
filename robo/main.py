@@ -1,3 +1,4 @@
+import logging
 import sys
 from config.settings import carregar_config
 from modules.lote import executar_lote
@@ -5,6 +6,9 @@ from modules.lote import executar_lote
 
 COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
             "erp", "portal", "email", "tudo"]
+
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s | %(levelname)s | %(message)s")
 
 
 def mostrar_config() -> None:

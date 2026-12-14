@@ -1,6 +1,9 @@
+import logging
 import pandas as pd
 import csv
 from pathlib import Path
+
+logger = logging.getLogger("robo.lote")
 
 
 def normalizar_valor(texto: str) -> float | None:
@@ -80,10 +83,14 @@ def processar_arquivo(caminho: str, nome_lote: str, categorias: dict,
         categoria = categorias.get(cnpj_fmt)
         status = decidir_status(valor, cnpj_ok, categoria,
                                 limite_alcada, limite_marketing)
+        if status in ("AUDITORIA", "REJEITADO_CADASTRO"):
+            logger.warning("%s %s: %s", nome_lote, id_pag, status)
+        else:
+            logger.info("%s %s: %s", nome_lote, id_pag, status)
         if status == "ERRO_CRITICO":
             resultado.append({"lote": nome_lote, "id_pagamento": id_pag,
                               "cnpj": "", "valor": "", "vencimento": "",
-                              "status": status})      
+                              "status": status})
             for resto in linhas[i + 1:]:
                 resultado.append({"lote": nome_lote,
                                   "id_pagamento": resto["id_pagamento"].strip(),
@@ -112,8 +119,6 @@ def executar_lote(config: dict) -> None:
     for arquivo in sorted(Path("../dados/lotes").glob("*.csv")):
         todos += processar_arquivo(str(arquivo), arquivo.stem, categorias,
                                    config["LIMITE_ALCADA"], config["LIMITE_MARKETING"])
-        Path("saida").mkdir(exist_ok=True)
+    Path("saida").mkdir(exist_ok=True)
     gravar_resultado(todos, "saida/lote_resultado.csv")
     print("Lote processado:", len(todos), "registros")
-    
-    
