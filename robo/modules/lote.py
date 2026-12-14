@@ -117,8 +117,13 @@ def executar_lote(config: dict) -> None:
     categorias = carregar_categorias("../dados/fornecedores.xlsx")
     todos = []
     for arquivo in sorted(Path("../dados/lotes").glob("*.csv")):
-        todos += processar_arquivo(str(arquivo), arquivo.stem, categorias,
-                                   config["LIMITE_ALCADA"], config["LIMITE_MARKETING"])
+        try:
+            todos += processar_arquivo(str(arquivo), arquivo.stem, categorias,
+                                       config["LIMITE_ALCADA"], config["LIMITE_MARKETING"])
+        except (FileNotFoundError, OSError) as erro:
+            logger.error("Falha ao ler %s: %s", arquivo.name, erro)
+        finally:
+            logger.info("Fim da tentativa de leitura de %s", arquivo.name)
     Path("saida").mkdir(exist_ok=True)
     gravar_resultado(todos, "saida/lote_resultado.csv")
     print("Lote processado:", len(todos), "registros")
