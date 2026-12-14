@@ -1,4 +1,5 @@
 import pandas as pd
+import csv
 
 
 def normalizar_valor(texto: str) -> float | None:
@@ -62,3 +63,35 @@ def decidir_status(valor: float | None, cnpj_valido: bool, categoria: str | None
     if categoria == "Marketing" and valor > limite_marketing:
         return "AUDITORIA"
     return "APROVADO"
+
+
+def processar_arquivo(caminho: str, nome_lote: str, categorias: dict,
+                      limite_alcada: float, limite_marketing: float) -> list[dict]:
+    resultado = []
+    with open(caminho, encoding="utf-8-sig") as arquivo:
+        linhas = list(csv.DictReader(arquivo, delimiter=";"))
+    for i, linha in enumerate(linhas):
+        id_pag = linha["id_pagamento"].strip()
+        cnpj_texto = linha["cnpj_fornecedor"].strip()
+        valor = normalizar_valor(linha["valor"])
+        cnpj_ok = validar_cnpj(cnpj_texto)
+        cnpj_fmt = formatar_cnpj(cnpj_texto) if cnpj_ok else ""
+        categoria = categorias.get(cnpj_fmt)
+        status = decidir_status(valor, cnpj_ok, categoria,
+                                limite_alcada, limite_marketing)
+        if status == "ERRO_CRITICO":
+            resultado.append({"lote": nome_lote, "id_pagamento": id_pag,
+                              "cnpj": "", "valor": "", "vencimento": "",
+                              "status": status})      
+            for resto in linhas[i + 1:]:
+                resultado.append({"lote": nome_lote,
+                                  "id_pagamento": resto["id_pagamento"].strip(),
+                                  "cnpj": "", "valor": "", "vencimento": "",
+                                  "status": "NAO_PROCESSADO"})
+            break
+        resultado.append({"lote": nome_lote, "id_pagamento": id_pag,
+                          "cnpj": cnpj_fmt if cnpj_ok else cnpj_texto,
+                          "valor": f"{valor:.2f}",
+                          "vencimento": normalizar_data(linha["vencimento"]),
+                          "status": status})
+    return resultado
