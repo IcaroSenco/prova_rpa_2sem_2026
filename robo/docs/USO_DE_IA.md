@@ -9,3 +9,4 @@
 | 13/12|Claude     |menu while True         |recebi um exemplo genérico e a estrutura com lacunas; eu adaptei para a prova e corrigi o recuo|
 | 13/12|Claude     |PDD seção 4             |procurei no README as entradas, saídas e credenciais de cada etapa respondendo às perguntas do Claude; o Claude organizou minhas respostas na tabela|
 | 13/12|Claude     |PDD seção 5             |respondi às perguntas sobre riscos; o Claude corrigiu e completou minhas respostas e eu reescrevi|
+| 13/12|Claude     |README                  |o Claude fez perguntas e me deu modelos de frase; eu completei as decisões e limitações|
