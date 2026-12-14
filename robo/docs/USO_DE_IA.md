@@ -10,3 +10,4 @@
 | 13/12|Claude     |PDD seção 4             |procurei no README as entradas, saídas e credenciais de cada etapa respondendo às perguntas do Claude; o Claude organizou minhas respostas na tabela|
 | 13/12|Claude     |PDD seção 5             |respondi às perguntas sobre riscos; o Claude corrigiu e completou minhas respostas e eu reescrevi|
 | 13/12|Claude     |README                  |o Claude fez perguntas e me deu modelos de frase; eu completei as decisões e limitações|
+| 13 e 14/12|Claude     |lote, testes e PDD 2 e 3|o Claude explicou os conceitos e passou estruturas com lacunas; eu completei e testei. Quando o recuo quebrava, o Claude me passou a versão completa do main.py e do lote.py para substituir. No PDD, o Claude corrigiu e completou minhas respostas|
