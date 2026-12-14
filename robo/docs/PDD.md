@@ -1,4 +1,17 @@
 # PDD - Contas a Pagar ContaFacil BPO
+
+## 3. Regras de negócio e exceções
+
+**O robô decide sozinho:**
+- APROVADO: Valor válido, CNPJ válido e dentro dos limites.
+- REJEITADO_CADASTRO: CNPJ inválido, ou seja, sem 14 dígitos ou com dígitos verificadores errados.
+
+**Vai para um humano:**
+- ERRO_CRITICO: O ERRO_CRITICO é sobre o valor: vazio, não numérico ou zero/negativo. E aí o robô usa o break: as linhas seguintes do lote viram NAO_PROCESSADO, e o lote seguinte é processado normalmente.
+- AUDITORIA: Os dois casos são: valor acima do limite de alçada (R$ 10.000) e fornecedor de Marketing com valor acima de R$ 5.000.
+- AGUARDANDO_HUMANO: no portal (fatura acima da alçada).
+- Pendências de fatura: as pendências de fatura (PDF ilegível, campo ausente, fornecedor não cadastrado).
+
 ## 4. Sistemas, credenciais, entradas e saídas
 
 | Etapa | Sistema | Credencial (.env) | Entrada | Saída |
