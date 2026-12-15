@@ -5,6 +5,7 @@ from config.settings import carregar_config
 from modules.lote import executar_lote
 from modules.catalogo import executar_catalogo
 from modules.desktop import executar_desktop
+from modules.portal import executar_portal
 
 
 COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
@@ -39,7 +40,8 @@ def executar_tudo(limpar: bool = False) -> None:
     config = carregar_config()
     executar_lote(config)
     executar_catalogo(config)
-    
+    executar_portal(config)
+
 
 def menu() -> None:
     while True:
@@ -48,6 +50,7 @@ def menu() -> None:
         print("3 - Coletar catálogo")
         print("4 - Lançar aprovados no ERP desktop")
         print("5 - Executar tudo")
+        print("6 - Portal de fornecedores")
         print("0 - Sair")
         opcao = input("Escolha: ")
         if opcao == "1":
@@ -60,6 +63,8 @@ def menu() -> None:
             executar_desktop(carregar_config())
         elif opcao == "5":
             executar_tudo()
+        elif opcao == "6":
+            executar_portal(carregar_config())
         elif opcao == "0":
             break
         else:
@@ -80,6 +85,9 @@ if __name__ == "__main__":
         sys.exit(0)
     elif sys.argv[1] == "desktop":
         executar_desktop(carregar_config())
+        sys.exit(0)
+    elif sys.argv[1] == "portal":
+        executar_portal(carregar_config())
         sys.exit(0)
     elif sys.argv[1] == "tudo":
         limpar = len(sys.argv) > 2 and sys.argv[2] == "--limpar-estado"
