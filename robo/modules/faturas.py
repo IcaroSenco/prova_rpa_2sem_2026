@@ -1,5 +1,7 @@
 import logging
 import re
+from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -174,3 +176,91 @@ def processar_faturas(config: dict) -> tuple[list, list]:
         logger.info("Fatura processada: arquivo=%s numero=%s", arquivo.name, campos["numero"])
 
     return faturas, pendencias
+
+
+def detectar_anomalias(faturas: list[dict], limite: float) -> list[dict]:
+    anomalias: list[dict] = []
+    contagem = Counter(f["numero"] for f in faturas)
+
+    for f in faturas:
+        if contagem[f["numero"]] > 1:
+            anomalias.append(
+                {
+                    "arquivo": f["arquivo"],
+                    "tipo": "NUMERO_DUPLICADO",
+                    "detalhe": f"Numero {f['numero']} aparece {contagem[f['numero']]} vezes",
+                }
+            )
+
+        dt_emissao = datetime.strptime(f["emissao"], "%d/%m/%Y")
+        dt_vencimento = datetime.strptime(f["vencimento"], "%d/%m/%Y")
+        if dt_vencimento < dt_emissao:
+            anomalias.append(
+                {
+                    "arquivo": f["arquivo"],
+                    "tipo": "VENCIMENTO_ANTES_EMISSAO",
+                    "detalhe": f"Vencimento ({f['vencimento']}) anterior a emissao ({f['emissao']})",
+                }
+            )
+
+        if f["valor_brl"] > limite:
+            anomalias.append(
+                {
+                    "arquivo": f["arquivo"],
+                    "tipo": "VALOR_ACIMA_ALCADA",
+                    "detalhe": f"Valor em BRL ({f['valor_brl']:.2f}) acima do limite ({limite:.2f})",
+                }
+            )
+
+    return anomalias
+
+
+def gravar_relatorio(faturas: list[dict], pendencias: list[dict], anomalias: list[dict]) -> None:
+    Path("saida").mkdir(exist_ok=True)
+
+    colunas_faturas = [
+        "arquivo",
+        "numero",
+        "documento",
+        "razao_social",
+        "categoria",
+        "emissao",
+        "vencimento",
+        "moeda",
+        "valor_original",
+        "cotacao",
+        "valor_brl",
+        "email_contato",
+    ]
+    df_faturas = pd.DataFrame(faturas, columns=colunas_faturas).sort_values("numero")
+
+    df_pendencias = pd.DataFrame(
+        pendencias, columns=["arquivo", "motivo"]
+    ).sort_values("arquivo")
+
+    df_anomalias = pd.DataFrame(
+        anomalias, columns=["arquivo", "tipo", "detalhe"]
+    ).sort_values(["arquivo", "tipo"])
+
+    df_resumo = (
+        df_faturas.groupby("razao_social", as_index=False)
+        .agg(qtd_faturas=("valor_brl", "count"), total_brl=("valor_brl", "sum"))
+    )
+    df_resumo["total_brl"] = df_resumo["total_brl"].round(2)
+    df_resumo = df_resumo.sort_values("total_brl", ascending=False)
+
+    caminho_saida = Path("saida/relatorio_faturas.xlsx")
+    with pd.ExcelWriter(caminho_saida) as writer:
+        df_faturas.to_excel(writer, sheet_name="faturas", index=False)
+        df_pendencias.to_excel(writer, sheet_name="pendencias", index=False)
+        df_resumo.to_excel(writer, sheet_name="resumo_fornecedor", index=False)
+        df_anomalias.to_excel(writer, sheet_name="anomalias", index=False)
+
+
+def executar_faturas(config: dict) -> None:
+    faturas, pendencias = processar_faturas(config)
+    anomalias = detectar_anomalias(faturas, config["LIMITE_ALCADA"])
+    gravar_relatorio(faturas, pendencias, anomalias)
+    print(
+        f"Faturas: {len(faturas)} | Pendencias: {len(pendencias)} | Anomalias: {len(anomalias)}"
+    )

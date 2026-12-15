@@ -1,4 +1,5 @@
 import logging
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 import sys
 from config.settings import carregar_config
@@ -14,8 +15,25 @@ from modules.email_resumo import executar_email
 COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
             "erp", "portal", "email", "tudo"]
 
-logging.basicConfig(level=logging.INFO,
-                    format="%(asctime)s | %(levelname)s | %(message)s")
+Path("saida/logs").mkdir(parents=True, exist_ok=True)
+formato_log = "%(asctime)s | %(levelname)s | %(threadName)s | %(message)s"
+formatador = logging.Formatter(formato_log)
+
+file_handler = RotatingFileHandler(
+    Path("saida/logs/robo.log"),
+    maxBytes=1_000_000,
+    backupCount=3,
+    encoding="utf-8",
+)
+file_handler.setFormatter(formatador)
+
+console_handler = logging.StreamHandler()
+console_handler.setFormatter(formatador)
+
+logging.basicConfig(
+    level=logging.INFO,
+    handlers=[file_handler, console_handler],
+)
 logger = logging.getLogger("robo.main")
 
 
