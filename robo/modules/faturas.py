@@ -117,3 +117,60 @@ def buscar_cotacao(moeda: str, config: dict) -> float:
 
     dados = resposta.json()
     return float(dados[chave]["bid"])
+
+
+def processar_faturas(config: dict) -> tuple[list, list]:
+    fornecedores = carregar_fornecedores()
+    cotacoes: dict[str, float] = {}
+
+    faturas: list[dict] = []
+    pendencias: list[dict] = []
+
+    for arquivo in sorted(Path("../dados/faturas").glob("*.pdf")):
+        texto = ler_texto_pdf(arquivo)
+        if texto is None:
+            pendencias.append({"arquivo": arquivo.name, "motivo": "ARQUIVO_ILEGIVEL"})
+            continue
+
+        campos = extrair_campos(texto)
+        motivo = campo_ausente(campos)
+        if motivo:
+            pendencias.append({"arquivo": arquivo.name, "motivo": motivo})
+            continue
+
+        campos = normalizar_campos(campos)
+
+        cadastro = fornecedores.get(campos["documento"])
+        if cadastro is None:
+            pendencias.append(
+                {"arquivo": arquivo.name, "motivo": "FORNECEDOR_NAO_CADASTRADO"}
+            )
+            continue
+
+        moeda = str(cadastro["moeda"]).strip().upper()
+        if moeda not in cotacoes:
+            cotacoes[moeda] = buscar_cotacao(moeda, config)
+        cotacao = cotacoes[moeda]
+
+        valor_brl = round(campos["valor_original"] * cotacao, 2)
+
+        faturas.append(
+            {
+                "arquivo": arquivo.name,
+                "numero": campos["numero"],
+                "documento": campos["documento"],
+                "razao_social": cadastro["razao_social"],
+                "categoria": cadastro["categoria"],
+                "emissao": campos["emissao"],
+                "vencimento": campos["vencimento"],
+                "moeda": moeda,
+                "valor_original": campos["valor_original"],
+                "cotacao": cotacao,
+                "valor_brl": valor_brl,
+                "email_contato": campos["email_contato"],
+            }
+        )
+
+        logger.info("Fatura processada: arquivo=%s numero=%s", arquivo.name, campos["numero"])
+
+    return faturas, pendencias
