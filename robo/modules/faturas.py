@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pdfplumber
 
+from modules.lote import formatar_cnpj, normalizar_data, normalizar_valor
+
 logger = logging.getLogger("robo.faturas")
 
 
@@ -38,3 +40,45 @@ def extrair_campos(texto: str) -> dict:
         "moeda_texto": m_val.group(1).strip() if m_val and m_val.group(1) else None,
         "email_contato": m_mail.group(0).strip() if m_mail else None,
     }
+
+
+def normalizar_campos(campos: dict) -> dict:
+    resultado = campos.copy()
+
+    if resultado.get("emissao") is not None:
+        resultado["emissao"] = normalizar_data(resultado["emissao"])
+
+    if resultado.get("vencimento") is not None:
+        resultado["vencimento"] = normalizar_data(resultado["vencimento"])
+
+    documento = resultado.get("documento")
+    if documento is not None:
+        digitos = re.sub(r"\D", "", documento)
+        resultado["documento"] = (
+            formatar_cnpj(digitos) if len(digitos) == 14 else digitos
+        )
+
+    valor = resultado.get("valor_original")
+    if valor is not None:
+        moeda = resultado.get("moeda_texto")
+        if moeda == "R$":
+            resultado["valor_original"] = normalizar_valor(valor)
+        else:
+            resultado["valor_original"] = float(str(valor).replace(",", ""))
+
+    return resultado
+
+
+def campo_ausente(campos: dict) -> str | None:
+    obrigatorios = [
+        "numero",
+        "documento",
+        "emissao",
+        "vencimento",
+        "valor_original",
+        "email_contato",
+    ]
+    for nome in obrigatorios:
+        if campos.get(nome) is None:
+            return f"CAMPO_AUSENTE:{nome}"
+    return None
