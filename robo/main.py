@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 import sys
 from config.settings import carregar_config
 from modules.lote import executar_lote
@@ -11,6 +12,7 @@ COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s | %(levelname)s | %(message)s")
+logger = logging.getLogger("robo.main")
 
 
 def mostrar_config() -> None:
@@ -22,12 +24,31 @@ def mostrar_config() -> None:
         print(chave, valor, tipo)
 
 
+def limpar_estado() -> None:
+    caminho_estado = Path("estado/estado.json")
+    if caminho_estado.exists():
+        caminho_estado.unlink()
+        logger.info("Arquivo de estado removido: %s", caminho_estado)
+    else:
+        logger.info("Nenhum arquivo de estado encontrado em: %s", caminho_estado)
+
+
+def executar_tudo(limpar: bool = False) -> None:
+    if limpar:
+        limpar_estado()
+    config = carregar_config()
+    executar_lote(config)
+    executar_catalogo(config)
+    executar_desktop(config)
+
+
 def menu() -> None:
     while True:
         print("1 - Mostrar configuração")
         print("2 - Processar lotes")
         print("3 - Coletar catálogo")
         print("4 - Lançar aprovados no ERP desktop")
+        print("5 - Executar tudo")
         print("0 - Sair")
         opcao = input("Escolha: ")
         if opcao == "1":
@@ -38,6 +59,8 @@ def menu() -> None:
             executar_catalogo(carregar_config())
         elif opcao == "4":
             executar_desktop(carregar_config())
+        elif opcao == "5":
+            executar_tudo()
         elif opcao == "0":
             break
         else:
@@ -58,6 +81,10 @@ if __name__ == "__main__":
         sys.exit(0)
     elif sys.argv[1] == "desktop":
         executar_desktop(carregar_config())
+        sys.exit(0)
+    elif sys.argv[1] == "tudo":
+        limpar = len(sys.argv) > 2 and sys.argv[2] == "--limpar-estado"
+        executar_tudo(limpar=limpar)
         sys.exit(0)
     elif sys.argv[1] in COMANDOS:
         print("Etapa ainda não implementada:", sys.argv[1])
