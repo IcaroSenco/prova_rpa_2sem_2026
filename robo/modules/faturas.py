@@ -1,5 +1,7 @@
 import logging
 import re
+import asyncio
+import time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -121,9 +123,20 @@ def buscar_cotacao(moeda: str, config: dict) -> float:
     return float(dados[chave]["bid"])
 
 
+async def buscar_cotacoes_async(config: dict) -> dict:
+    inicio = time.perf_counter()
+    usd, eur = await asyncio.gather(
+        asyncio.to_thread(buscar_cotacao, "USD", config),
+        asyncio.to_thread(buscar_cotacao, "EUR", config),
+    )
+    logger.info(
+        "Cotacoes USD e EUR obtidas em %.2f s", time.perf_counter() - inicio
+    )
+    return {"BRL": 1.0, "USD": usd, "EUR": eur}
+
 def processar_faturas(config: dict) -> tuple[list, list]:
     fornecedores = carregar_fornecedores()
-    cotacoes: dict[str, float] = {}
+    cotacoes = asyncio.run(buscar_cotacoes_async(config))
 
     faturas: list[dict] = []
     pendencias: list[dict] = []
@@ -150,8 +163,6 @@ def processar_faturas(config: dict) -> tuple[list, list]:
             continue
 
         moeda = str(cadastro["moeda"]).strip().upper()
-        if moeda not in cotacoes:
-            cotacoes[moeda] = buscar_cotacao(moeda, config)
         cotacao = cotacoes[moeda]
 
         valor_brl = round(campos["valor_original"] * cotacao, 2)
@@ -176,7 +187,7 @@ def processar_faturas(config: dict) -> tuple[list, list]:
         logger.info("Fatura processada: arquivo=%s numero=%s", arquivo.name, campos["numero"])
 
     return faturas, pendencias
-
+    
 
 def detectar_anomalias(faturas: list[dict], limite: float) -> list[dict]:
     anomalias: list[dict] = []
