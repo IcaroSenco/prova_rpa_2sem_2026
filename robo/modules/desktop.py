@@ -28,7 +28,17 @@ def ativar_janela_erp() -> bool:
         logger.error("Janela do ERP não encontrada.")
         return False
 
-    janelas[0].activate()
+    try:
+        janelas[0].activate()
+    except Exception:
+        pass
+    time.sleep(1)
+
+    ativa = pyautogui.getActiveWindow()
+    if ativa is None or ativa.title != "ERP Legado - Contas a Pagar":
+        logger.error("Janela do ERP não obteve foco")
+        return False
+
     return True
 
 
@@ -78,6 +88,10 @@ def executar_desktop(config: dict) -> None:
             logger.info("ID %s já lançado, pulando.", item["id_pagamento"])
             pulados += 1
             continue
+
+        if not ativar_janela_erp():
+            logger.error("Lancamento interrompido: ERP sem foco")
+            break
 
         lancar_registro_erp(item)
         time.sleep(1)
