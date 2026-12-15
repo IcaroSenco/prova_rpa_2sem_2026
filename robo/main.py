@@ -39,8 +39,7 @@ def executar_tudo(limpar: bool = False) -> None:
     config = carregar_config()
     executar_lote(config)
     executar_catalogo(config)
-    executar_desktop(config)
-
+    
 
 def menu() -> None:
     while True:
