@@ -2,7 +2,9 @@ import logging
 import re
 from pathlib import Path
 
+import pandas as pd
 import pdfplumber
+import requests
 
 from modules.lote import formatar_cnpj, normalizar_data, normalizar_valor
 
@@ -82,3 +84,36 @@ def campo_ausente(campos: dict) -> str | None:
         if campos.get(nome) is None:
             return f"CAMPO_AUSENTE:{nome}"
     return None
+
+
+def carregar_fornecedores() -> dict:
+    df = pd.read_excel("../dados/fornecedores.xlsx")
+    fornecedores: dict[str, dict] = {}
+    for _, linha in df.iterrows():
+        doc = str(linha["documento"]).strip()
+        fornecedores[doc] = {
+            "razao_social": linha["razao_social"],
+            "categoria": linha["categoria"],
+            "moeda": linha["moeda"],
+        }
+    return fornecedores
+
+
+def buscar_cotacao(moeda: str, config: dict) -> float:
+    moeda_limpa = moeda.strip().upper()
+    if moeda_limpa == "BRL":
+        return 1.0
+
+    par = f"{moeda_limpa}-BRL"
+    chave = f"{moeda_limpa}BRL"
+    base_url = config["BASE_URL"].rstrip("/")
+    url = f"{base_url}/api/cotacao/{par}"
+
+    resposta = requests.get(url, timeout=config["TIMEOUT_SEGUNDOS"])
+    if resposta.status_code != 200:
+        msg = f"Falha ao buscar cotacao para {par}: HTTP {resposta.status_code}"
+        logger.error(msg)
+        raise RuntimeError(msg)
+
+    dados = resposta.json()
+    return float(dados[chave]["bid"])
