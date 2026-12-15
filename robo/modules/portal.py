@@ -1,8 +1,12 @@
 import logging
+import csv
+
+from pathlib import Path
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium import webdriver
 
 from modules.lote import normalizar_valor
 
@@ -78,3 +82,25 @@ def extrair_pendencias(driver, timeout: float) -> list[dict]:
 
     logger.info("Total de faturas pendentes extraídas: %s", len(pendencias))
     return pendencias
+
+
+def gravar_pendencias(pendencias: list[dict]) -> None:
+    pasta = Path("saida")
+    pasta.mkdir(parents=True, exist_ok=True)
+    colunas = ["numero", "fornecedor", "cnpj", "categoria", "valor", "vencimento"]
+
+    with (pasta / "portal_pendencias.csv").open("w", newline="", encoding="utf-8") as arq:
+        escritor = csv.DictWriter(arq, fieldnames=colunas)
+        escritor.writeheader()
+        escritor.writerows(pendencias)
+
+
+def executar_portal(config: dict) -> None:
+    driver = webdriver.Chrome()
+    try:
+        fazer_login(driver, config)
+        pendencias = extrair_pendencias(driver, config["TIMEOUT_SEGUNDOS"])
+        gravar_pendencias(pendencias)
+        print(f"Pendências extraídas: {len(pendencias)}")
+    finally:
+        driver.quit()
