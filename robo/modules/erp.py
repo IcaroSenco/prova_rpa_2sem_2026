@@ -1,5 +1,7 @@
 import csv
 import logging
+import queue
+import threading
 import time
 from pathlib import Path
 
@@ -105,7 +107,41 @@ def gravar_lancamentos(resultados: list[dict]) -> None:
 
 def executar_erp(config: dict) -> None:
     faturas = ler_faturas_relatorio()
-    resultados = [lancar_fatura(fatura, config) for fatura in faturas]
+    fila: queue.Queue = queue.Queue()
+    resultados: list[dict] = []
+    lock_resultados = threading.Lock()
+    num_workers = 2
+
+    def worker() -> None:
+        while True:
+            item = fila.get()
+            try:
+                if item is None:
+                    break
+                resultado = lancar_fatura(item, config)
+                with lock_resultados:
+                    resultados.append(resultado)
+            finally:
+                fila.task_done()
+
+    threads = [
+        threading.Thread(target=worker, name=f"worker-{i}")
+        for i in range(1, num_workers + 1)
+    ]
+    for t in threads:
+        t.start()
+
+    for fatura in faturas:
+        fila.put(fatura)
+
+    for _ in range(num_workers):
+        fila.put(None)
+
+    fila.join()
+    for t in threads:
+        t.join()
+
+    resultados.sort(key=lambda r: r["numero"])
     gravar_lancamentos(resultados)
 
     lancados = sum(1 for r in resultados if r["status"] == "LANCADO")
