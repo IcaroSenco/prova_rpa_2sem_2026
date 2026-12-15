@@ -11,3 +11,6 @@
 | 13/12|Claude     |PDD seção 5             |respondi às perguntas sobre riscos; o Claude corrigiu e completou minhas respostas e eu reescrevi|
 | 13/12|Claude     |README                  |o Claude fez perguntas e me deu modelos de frase; eu completei as decisões e limitações|
 | 13 e 14/12|Claude     |lote, testes e PDD 2 e 3|o Claude explicou os conceitos e passou estruturas com lacunas; eu completei e testei. Quando o recuo quebrava, o Claude me passou a versão completa do main.py e do lote.py para substituir. No PDD, o Claude corrigiu e completou minhas respostas|
+|14/12|	Claude	|PDD seção 1	|o Claude montou a tabela da matriz de viabilidade a partir das minhas respostas|
+| 14/12|Claude e Gemini|Catálogo|o Claude explicou robots.txt, seletores e paginação; eu escrevi, testei e corrigi. Um colega me enviou um código, que não usei|
+| 14/12|Claude e Gemini|Desktop e README|o Claude explicou o PyAutoGUI e revisou minhas funções. Recebi do Gemini versões compactas do desktop.py e do main.py e voltei para as minhas. No README, o Claude indicou o que escrever em cada seção e eu redigi|
