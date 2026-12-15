@@ -1,4 +1,6 @@
+import csv
 import logging
+from pathlib import Path
 import time
 from urllib.parse import urljoin
 from urllib.robotparser import RobotFileParser
@@ -91,3 +93,19 @@ def coletar_catalogo(config: dict) -> list[dict]:
         time.sleep(atraso)
 
     return sorted(produtos_totais, key=lambda item: item.get("sku", ""))
+
+
+def executar_catalogo(config: dict) -> None:
+    produtos = coletar_catalogo(config)
+
+    pasta_saida = Path("saida")
+    pasta_saida.mkdir(parents=True, exist_ok=True)
+    caminho_csv = pasta_saida / "catalogo.csv"
+
+    colunas = ["sku", "nome", "fornecedor", "preco", "em_promocao"]
+    with caminho_csv.open("w", newline="", encoding="utf-8") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=colunas)
+        escritor.writeheader()
+        escritor.writerows(produtos)
+
+    print(f"Catálogo gravado em {caminho_csv}: {len(produtos)} produtos.")
