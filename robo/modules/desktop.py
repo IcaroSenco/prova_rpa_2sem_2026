@@ -1,6 +1,7 @@
 import csv
 import logging
 from pathlib import Path
+import time
 
 import pyautogui
 
@@ -44,3 +45,43 @@ def lancar_registro_erp(registro: dict) -> None:
     pyautogui.press("enter")
 
     logger.info("Lançado ID %s", registro["id_pagamento"])
+
+
+def ids_ja_lancados() -> set:
+    caminho = Path("../sistema/registros/erp_desktop.csv")
+    if not caminho.exists():
+        return set()
+
+    lancados = set()
+    with caminho.open("r", newline="", encoding="utf-8") as arquivo:
+        for linha in csv.DictReader(arquivo):
+            lancados.add(linha["id_pagamento"])
+
+    return lancados
+
+
+def executar_desktop(config: dict) -> None:
+    ja_lancados = ids_ja_lancados()
+
+    if not ativar_janela_erp():
+        return
+
+    pasta_evidencias = Path("saida/evidencias")
+    pasta_evidencias.mkdir(parents=True, exist_ok=True)
+    pyautogui.screenshot(str(pasta_evidencias / "antes.png"))
+
+    lancados = 0
+    pulados = 0
+
+    for item in ler_aprovados_lote():
+        if item["id_pagamento"] in ja_lancados:
+            logger.info("ID %s já lançado, pulando.", item["id_pagamento"])
+            pulados += 1
+            continue
+
+        lancar_registro_erp(item)
+        time.sleep(1)
+        lancados += 1
+
+    pyautogui.screenshot(str(pasta_evidencias / "depois.png"))
+    print(f"Lançados: {lancados} | Pulados: {pulados}")
