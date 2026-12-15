@@ -166,12 +166,65 @@ def aprovar_fatura(driver, fatura: dict, config: dict) -> dict:
     }
 
 
+def processar_aprovacoes(driver, pendencias: list[dict], config: dict) -> list[dict]:
+    aprovacoes = []
+    limite = float(config["LIMITE_ALCADA"])
+
+    for fatura in pendencias:
+        numero = fatura["numero"]
+        valor = float(fatura["valor"])
+
+        if valor > limite:
+            logger.info(
+                "Fatura %s com valor %.2f acima do limite %.2f: AGUARDANDO_HUMANO",
+                numero,
+                valor,
+                limite,
+            )
+            aprovacoes.append(
+                {
+                    "numero": numero,
+                    "centro_custo": "",
+                    "status": "AGUARDANDO_HUMANO",
+                    "protocolo": "",
+                }
+            )
+            continue
+
+        try:
+            resultado = aprovar_fatura(driver, fatura, config)
+            aprovacoes.append(resultado)
+        except Exception:
+            logger.error("Erro ao aprovar fatura %s", numero)
+
+    return aprovacoes
+
+
+def gravar_aprovacoes(aprovacoes: list[dict]) -> None:
+    pasta = Path("saida")
+    pasta.mkdir(parents=True, exist_ok=True)
+    colunas = ["numero", "centro_custo", "status", "protocolo"]
+
+    with (pasta / "portal_aprovacoes.csv").open("w", newline="", encoding="utf-8") as arq:
+        escritor = csv.DictWriter(arq, fieldnames=colunas)
+        escritor.writeheader()
+        escritor.writerows(aprovacoes)
+
+
 def executar_portal(config: dict) -> None:
     driver = webdriver.Chrome()
     try:
         fazer_login(driver, config)
         pendencias = extrair_pendencias(driver, config["TIMEOUT_SEGUNDOS"])
         gravar_pendencias(pendencias)
-        print(f"Pendências extraídas: {len(pendencias)}")
+        aprovacoes = processar_aprovacoes(driver, pendencias, config)
+        gravar_aprovacoes(aprovacoes)
+        total_aprovadas = sum(1 for item in aprovacoes if item["status"] == "APROVADA")
+        total_aguardando = sum(1 for item in aprovacoes if item["status"] == "AGUARDANDO_HUMANO")
+        print(
+            f"Pendências extraídas: {len(pendencias)} | "
+            f"Aprovadas: {total_aprovadas} | "
+            f"Aguardando humano: {total_aguardando}"
+        )
     finally:
         driver.quit()
