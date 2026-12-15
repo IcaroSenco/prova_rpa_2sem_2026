@@ -3,6 +3,7 @@ import sys
 from config.settings import carregar_config
 from modules.lote import executar_lote
 from modules.catalogo import executar_catalogo
+from modules.desktop import executar_desktop
 
 
 COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
@@ -26,6 +27,7 @@ def menu() -> None:
         print("1 - Mostrar configuração")
         print("2 - Processar lotes")
         print("3 - Coletar catálogo")
+        print("4 - Lançar aprovados no ERP desktop")
         print("0 - Sair")
         opcao = input("Escolha: ")
         if opcao == "1":
@@ -34,6 +36,8 @@ def menu() -> None:
             executar_lote(carregar_config())
         elif opcao == "3":
             executar_catalogo(carregar_config())
+        elif opcao == "4":
+            executar_desktop(carregar_config())
         elif opcao == "0":
             break
         else:
@@ -51,6 +55,9 @@ if __name__ == "__main__":
         sys.exit(0)
     elif sys.argv[1] == "catalogo":
         executar_catalogo(carregar_config())
+        sys.exit(0)
+    elif sys.argv[1] == "desktop":
+        executar_desktop(carregar_config())
         sys.exit(0)
     elif sys.argv[1] in COMANDOS:
         print("Etapa ainda não implementada:", sys.argv[1])
