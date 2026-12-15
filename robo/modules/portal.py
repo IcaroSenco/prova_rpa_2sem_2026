@@ -56,3 +56,25 @@ def extrair_pagina(driver, timeout: float) -> list[dict]:
         )
 
     return faturas
+
+
+def extrair_pendencias(driver, timeout: float) -> list[dict]:
+    pendencias = []
+    pagina = 1
+    espera = WebDriverWait(driver, timeout)
+
+    while True:
+        pendencias.extend(extrair_pagina(driver, timeout))
+
+        botao = driver.find_element(By.XPATH, "//button[@id='proxima']")
+        if not botao.is_enabled():
+            break
+
+        pagina += 1
+        botao.click()
+        espera.until(
+            EC.text_to_be_present_in_element((By.ID, "info-pagina"), f"Pagina {pagina} ")
+        )
+
+    logger.info("Total de faturas pendentes extraídas: %s", len(pendencias))
+    return pendencias
