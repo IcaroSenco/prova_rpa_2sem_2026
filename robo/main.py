@@ -6,6 +6,8 @@ from modules.lote import executar_lote
 from modules.catalogo import executar_catalogo
 from modules.desktop import executar_desktop
 from modules.portal import executar_portal
+from modules.faturas import executar_faturas
+from modules.erp import executar_erp
 
 
 COMANDOS = ["config", "lote", "desktop", "catalogo", "faturas",
@@ -40,6 +42,8 @@ def executar_tudo(limpar: bool = False) -> None:
     config = carregar_config()
     executar_lote(config)
     executar_catalogo(config)
+    executar_faturas(config)
+    executar_erp(config)
     executar_portal(config)
 
 
@@ -51,6 +55,8 @@ def menu() -> None:
         print("4 - Lançar aprovados no ERP desktop")
         print("5 - Executar tudo")
         print("6 - Portal de fornecedores")
+        print("7 - Faturas")
+        print("8 - Lançar faturas na API do ERP")
         print("0 - Sair")
         opcao = input("Escolha: ")
         if opcao == "1":
@@ -65,6 +71,10 @@ def menu() -> None:
             executar_tudo()
         elif opcao == "6":
             executar_portal(carregar_config())
+        elif opcao == "7":
+            executar_faturas(carregar_config())
+        elif opcao == "8":
+            executar_erp(carregar_config())
         elif opcao == "0":
             break
         else:
@@ -89,9 +99,15 @@ if __name__ == "__main__":
     elif sys.argv[1] == "portal":
         executar_portal(carregar_config())
         sys.exit(0)
+    elif sys.argv[1] == "faturas":
+        executar_faturas(carregar_config())
+        sys.exit(0)
     elif sys.argv[1] == "tudo":
         limpar = len(sys.argv) > 2 and sys.argv[2] == "--limpar-estado"
         executar_tudo(limpar=limpar)
+        sys.exit(0)
+    elif sys.argv[1] == "erp":
+        executar_erp(carregar_config())
         sys.exit(0)
     elif sys.argv[1] in COMANDOS:
         print("Etapa ainda não implementada:", sys.argv[1])
