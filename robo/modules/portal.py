@@ -4,6 +4,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from modules.lote import normalizar_valor
+
 logger = logging.getLogger("robo.portal")
 
 
@@ -22,3 +24,35 @@ def fazer_login(driver, config: dict) -> None:
 
     espera.until(EC.url_contains("faturas.html"))
     logger.info("Login no portal realizado")
+
+
+def extrair_pagina(driver, timeout: float) -> list[dict]:
+    espera = WebDriverWait(driver, timeout)
+    espera.until(EC.presence_of_element_located((By.CSS_SELECTOR, "#tabela-faturas tbody tr")))
+
+    linhas = driver.find_elements(By.CSS_SELECTOR, "#tabela-faturas tbody tr")
+    faturas = []
+
+    for linha in linhas:
+        numero = linha.find_element(By.CSS_SELECTOR, "td.numero").text.strip()
+        fornecedor = linha.find_element(By.CSS_SELECTOR, "td.fornecedor").text.strip()
+        cnpj = linha.find_element(By.CSS_SELECTOR, "td.cnpj").text.strip()
+        categoria = linha.find_element(By.CSS_SELECTOR, "td.categoria").text.strip()
+        texto_valor = linha.find_element(By.CSS_SELECTOR, "td.valor").text.strip()
+        vencimento = linha.find_element(By.CSS_SELECTOR, "td.vencimento").text.strip()
+
+        valor_num = normalizar_valor(texto_valor)
+        valor_formatado = f"{valor_num:.2f}" if valor_num is not None else ""
+
+        faturas.append(
+            {
+                "numero": numero,
+                "fornecedor": fornecedor,
+                "cnpj": cnpj,
+                "categoria": categoria,
+                "valor": valor_formatado,
+                "vencimento": vencimento,
+            }
+        )
+
+    return faturas
