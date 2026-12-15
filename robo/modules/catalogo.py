@@ -2,6 +2,7 @@ import csv
 import logging
 from pathlib import Path
 import time
+from urllib.error import URLError
 from urllib.parse import urljoin
 from urllib.robotparser import RobotFileParser
 
@@ -59,7 +60,11 @@ def coletar_catalogo(config: dict) -> list[dict]:
     parser = RobotFileParser()
     robots_url = f"{base_url}/robots.txt"
     parser.set_url(robots_url)
-    parser.read()
+    try:
+        parser.read()
+    except URLError:
+        logger.error("Não foi possível ler o robots.txt em %s", robots_url)
+        return []
 
     atraso = parser.crawl_delay(user_agent)
     if atraso is None:
@@ -74,7 +79,11 @@ def coletar_catalogo(config: dict) -> list[dict]:
             break
 
         headers = {"User-Agent": user_agent}
-        resposta = requests.get(url_atual, headers=headers, timeout=timeout)
+        try:
+            resposta = requests.get(url_atual, headers=headers, timeout=timeout)
+        except requests.RequestException:
+            logger.error("Erro ao baixar a página do catálogo: %s", url_atual)
+            break
 
         if resposta.status_code != 200:
             logger.error("Falha ao baixar %s: status HTTP %s", url_atual, resposta.status_code)
