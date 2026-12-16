@@ -83,7 +83,7 @@ Escolhi ler ../sistema/registros/erp_desktop.csv para pular os IDs já lançados
 Decisão 5:
 Escolhi esperar com WebDriverWait a condição certa (a opção do select, o texto PRT- do comprovante). Descartei time.sleep, porque tempo fixo pode falhar se o JavaScript demorar mais que o esperado ou perder tempo à toa quando a tela carrega rápido.
 
-Limitação 1: O robô ainda não grava o progresso em estado.json. Se for interrompido, a próxima execução depende do 409 da API e da leitura do erp_desktop.csv para não duplicar. Para corrigir, eu gravaria cada item concluído em estado/estado.json e pularia os já feitos.
+Limitação 1: O estado.json só é usado no ERP. O portal ainda não guarda as aprovações no estado; numa segunda execução, ele depende de o portal não listar de novo as faturas já aprovadas. Para corrigir, eu gravaria o número, o centro de custo e o protocolo de cada aprovação no estado e pularia as já aprovadas.
 
 Limitação 2: Se o .env tiver MAX_RETRIES=abc, o int() gera um erro e o robô para. Para corrigir, eu usaria try/except e, em caso de erro, o valor padrão.
 
