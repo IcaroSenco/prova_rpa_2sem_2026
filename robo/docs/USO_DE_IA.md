@@ -15,3 +15,4 @@
 | 14/12|Claude e Gemini|Catálogo|o Claude explicou robots.txt, seletores e paginação; eu escrevi, testei e corrigi. Um colega me enviou um código, que não usei|
 | 14/12|Claude e Gemini|Desktop e README|o Claude explicou o PyAutoGUI e revisou minhas funções. Recebi do Gemini versões compactas do desktop.py e do main.py e voltei para as minhas. No README, o Claude indicou o que escrever em cada seção e eu redigi|
 | 15/12 | Claude e Gemini | Portal (Selenium) | Claude explicou as páginas do portal, as esperas, a correção do regex do protocolo e a espera das opções do Select; Gemini gerou a função `aprovar_fatura` e os ajustes do fluxo de aprovação |
+| 15/12 | Claude e Gemini | Faturas, ERP e E-mail | Extração de PDF (`pdfplumber` e `re`), normalização de campos, relatório Excel, lançamento na API do ERP, e-mail com anexo e atualização do `README.md` |
