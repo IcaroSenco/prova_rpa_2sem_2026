@@ -1,8 +1,7 @@
 # Robô de Contas a Pagar - ContaFacil BPO
 
 ## O que o robô faz
-O robô automatiza o Contas a Pagar da ContaFacil BPO. Ele carrega a configuração do .env, mostra um menu e processa os lotes de pagamento, gerando o saida/lote_resultado.csv. Agora ele também coleta o catálogo de produtos do portal (respeitando o robots.txt) e lança os pagamentos aprovados no ERP desktop. o robô extrai as pendências do portal e aprova as que estão dentro da alçada. As outras etapas ( faturas, API do ERP, fila/estado e e-mail) são o objetivo final.
-
+O robô automatiza o Contas a Pagar da ContaFacil BPO. Ele carrega a configuração do .env, mostra um menu e processa os lotes de pagamento, gerando o saida/lote_resultado.csv. Agora ele também coleta o catálogo de produtos do portal (respeitando o robots.txt) e lança os pagamentos aprovados no ERP desktop. Ele também extrai as pendências do portal e aprova as que estão dentro da alçada, lê as faturas em PDF e gera o relatório Excel, lança as faturas na API do ERP e envia um e-mail de resumo com o relatório em anexo.
 ## Arquitetura
 ```
 python main.py
@@ -40,7 +39,7 @@ python main.py erp
 └─ envia para API do ERP → grava saida/lancamentos_erp.csv
 
 python main.py email
-└─ executar_email()   (modules/email.py)
+└─ executar_email()   (modules/email_resumo.py)
 └─ envia e-mail de resumo com anexo
 ```
 O main.py cuida do menu e o config/settings.py lê o .env
@@ -63,7 +62,7 @@ python main.py desktop: lança os pagamentos aprovados no ERP desktop e salva ev
 python -m pytest tests -v: roda os testes das regras do lote
 python main.py portal: extrai as pendências do portal e aprova faturas dentro da alçada, gerando saida/portal_pendencias.csv e saida/portal_aprovacoes.csv (precisa do servidor da prova rodando)
 python main.py faturas: lê faturas em PDF e cruza com Excel, gerando saida/relatorio_faturas.xlsx
-python main.py erp: lança os pagamentos aprovados na API do ERP e grava saida/lancamentos_erp.csv (precisa do servidor da prova rodando)
+python main.py erp: lança as faturas da aba faturas do relatório na API do ERP e grava saida/lancamentos_erp.csv (precisa do servidor da prova rodando)
 python main.py email: envia o e-mail de resumo com anexo
 python main.py tudo --limpar-estado: executa o fluxo completo limpando o estado anterior
 
@@ -84,7 +83,7 @@ Escolhi ler ../sistema/registros/erp_desktop.csv para pular os IDs já lançados
 Decisão 5:
 Escolhi esperar com WebDriverWait a condição certa (a opção do select, o texto PRT- do comprovante). Descartei time.sleep, porque tempo fixo pode falhar se o JavaScript demorar mais que o esperado ou perder tempo à toa quando a tela carrega rápido.
 
-Limitação 1: As etapas de lote, catálogo, ERP desktop, portal, faturas, ERP e e-mail já foram implementadas; falta a retomada com estado.json (ajustamos depois, se der tempo).
+Limitação 1: O robô ainda não grava o progresso em estado.json. Se for interrompido, a próxima execução depende do 409 da API e da leitura do erp_desktop.csv para não duplicar. Para corrigir, eu gravaria cada item concluído em estado/estado.json e pularia os já feitos.
 
 Limitação 2: Se o .env tiver MAX_RETRIES=abc, o int() gera um erro e o robô para. Para corrigir, eu usaria try/except e, em caso de erro, o valor padrão.
 
