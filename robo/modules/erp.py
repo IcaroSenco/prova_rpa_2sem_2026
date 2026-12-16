@@ -1,4 +1,5 @@
 import csv
+import json
 import logging
 import queue
 import threading
@@ -9,6 +10,24 @@ import pandas as pd
 import requests
 
 logger = logging.getLogger("robo.erp")
+
+CAMINHO_ESTADO = Path("estado/estado.json")
+
+
+def carregar_estado() -> dict:
+    if CAMINHO_ESTADO.exists():
+        with CAMINHO_ESTADO.open("r", encoding="utf-8") as arquivo:
+            estado = json.load(arquivo)
+    else:
+        estado = {"erp": {}}
+    estado.setdefault("erp", {})
+    return estado
+
+
+def salvar_estado(estado: dict) -> None:
+    CAMINHO_ESTADO.parent.mkdir(parents=True, exist_ok=True)
+    with CAMINHO_ESTADO.open("w", encoding="utf-8") as arquivo:
+        json.dump(estado, arquivo, indent=2, ensure_ascii=False)
 
 
 def ler_faturas_relatorio() -> list[dict]:
@@ -106,6 +125,7 @@ def gravar_lancamentos(resultados: list[dict]) -> None:
 
 
 def executar_erp(config: dict) -> None:
+    estado = carregar_estado()
     faturas = ler_faturas_relatorio()
     fila: queue.Queue = queue.Queue()
     resultados: list[dict] = []
@@ -121,6 +141,9 @@ def executar_erp(config: dict) -> None:
                 resultado = lancar_fatura(item, config)
                 with lock_resultados:
                     resultados.append(resultado)
+                    if resultado["status"] in ("LANCADO", "JA_LANCADO"):
+                        estado["erp"][item["numero"]] = resultado["id_erp"]
+                        salvar_estado(estado)
             finally:
                 fila.task_done()
 
@@ -132,6 +155,19 @@ def executar_erp(config: dict) -> None:
         t.start()
 
     for fatura in faturas:
+        numero = fatura["numero"]
+        if numero in estado["erp"]:
+            with lock_resultados:
+                resultados.append(
+                    {
+                        "numero": numero,
+                        "status": "JA_LANCADO",
+                        "id_erp": estado["erp"][numero],
+                        "tentativas": 0,
+                    }
+                )
+            logger.info("Fatura %s pulada por ja constar em estado.json", numero)
+            continue
         fila.put(fatura)
 
     for _ in range(num_workers):
